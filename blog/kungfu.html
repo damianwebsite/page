@@ -283,15 +283,30 @@
 
             <p>Attached was a video of the performance.</p>
 
-<!-- Video embed -->
+<!-- Video preview card -->
 <div class="my-8 flex justify-center">
-  <blockquote class="instagram-media"
-    data-instgrm-permalink="https://www.instagram.com/reel/DZRdw3hNQff/"
-    data-instgrm-version="14"
-    style="max-width:540px; width:100%; margin:0; padding:0;">
-  </blockquote>
+  <a href="https://www.instagram.com/reel/DZRdw3hNQff/" target="_blank" rel="noopener noreferrer"
+     class="block relative w-full max-w-lg rounded-2xl overflow-hidden shadow-lg hover:scale-[1.02] transition-transform duration-300">
+    <div class="relative w-full aspect-square bg-zinc-800 dark:bg-zinc-900">
+      <img src="/blog/shaolin.webp" alt="Instagram Reel preview" class="w-full h-full object-cover" loading="lazy"/>
+      <!-- Play button overlay -->
+      <div class="absolute inset-0 flex items-center justify-center bg-black/20 hover:bg-black/30 transition-colors">
+        <div class="w-16 h-16 rounded-full bg-white/90 flex items-center justify-center shadow-lg">
+          <svg class="w-8 h-8 text-zinc-900 ml-1" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </div>
+      </div>
+      <!-- Instagram badge -->
+      <div class="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5 backdrop-blur-sm">
+        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069z"/>
+        </svg>
+        Watch the video on Instagram
+      </div>
+    </div>
+  </a>
 </div>
-<script async src="//www.instagram.com/embed.js"></script>
  <p>^ Here is an edited version from different angles, on my instagram instead of Chinese socials</p>
             
             <p>Someone in the audience apparently had filmed the whole thing and uploaded it to Chinese social media. The clip had already attracted an enormous amount of attention within a few hours. Over the following weeks, it spread and eventually accumulated around 50 million views. Friends from different parts of China began recognising me in their social media feeds.</p>
