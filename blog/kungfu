@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en" x-data="{
+  dark: localStorage.getItem('theme')==='dark'||(!localStorage.getItem('theme')&&window.matchMedia('(prefers-color-scheme: dark)').matches),
+  scrolled: false,
+  mobileMenu: false
+}" :class="{'dark':dark}" x-init="
+  $watch('dark', v => localStorage.setItem('theme', v ? 'dark' : 'light'));
+  window.addEventListener('scroll', () => { scrolled = window.scrollY > 20; }, { passive: true });
+" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="An unexpected encounter at Shaolin Temple — Damian Boer blog">
+  <meta property="og:title" content="An unexpected encounter at Shaolin Temple — Damian Boer">
+  <meta property="og:description" content="Living a childhood dream and the seemingly random steps building up to it">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://thatdamian.com/blog/kungfu.html">
+  <meta property="og:image" content="https://thatdamian.com/blog/shaolin.webp">
+  <title>Kung fu and sowing seeds? — Damian Boer</title>
+
+  <!-- Tailwind + Alpine -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,700;14..32,800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            body: ['Inter', 'sans-serif']
+          },
+          colors: {
+            accent: '#2D6A4F',
+            'accent-light': '#409F7A',
+            'accent-muted': '#95B8A7',
+            'forest-dark': '#1B3B2F',
+            'forest-light': '#E6F0EA',
+            'moss': '#7A9E7E'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    *,*::before,*::after{box-sizing:border-box;}
+    html,body{font-family:'Inter',sans-serif;background-color:#f5f9f6;transition:background-color .3s,color .3s;}
+    h1,h2,h3,h4,h5,h6{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-0.02em;}
+
+    .dark body{background-color:#121a15;}
+    .dark .bg-white{background-color:#1e2a23;}
+    .dark .bg-zinc-50{background-color:#1a261f;}
+    .dark .border-zinc-100{border-color:#2a3a30;}
+    .dark .border-zinc-200{border-color:#2a3a30;}
+    .dark .text-zinc-500{color:#a0b8aa;}
+    .dark .text-zinc-400{color:#8aa898;}
+    .dark .bg-zinc-100{background-color:#2a3a30;}
+
+    body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.12;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.08'/%3E%3C/svg%3E");}
+
+    ::-webkit-scrollbar{width:10px;}
+    ::-webkit-scrollbar-track{background:transparent;}
+    ::-webkit-scrollbar-thumb{background:#2D6A4F;border-radius:99px;}
+    ::-webkit-scrollbar-thumb:hover{background:#409F7A;}
+    .dark ::-webkit-scrollbar-thumb{background:#409F7A;}
+    .dark ::-webkit-scrollbar-thumb:hover{background:#52B388;}
+    *{scrollbar-width:thin;scrollbar-color:#2D6A4F transparent;}
+    .dark *{scrollbar-color:#409F7A transparent;}
+
+    .nl{position:relative;}
+    .nl::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:2px;background:currentColor;transition:width .22s cubic-bezier(.4,0,.2,1);}
+    .nl:hover::after,.nl.on::after{width:100%;}
+    .nl.on{font-weight:600;}
+
+    .shimmer{position:relative;overflow:hidden;}
+    .shimmer::after{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:rgba(255,255,255,.18);transform:skewX(-20deg);transition:left .4s cubic-bezier(.4,0,.2,1);}
+    .shimmer:hover::after{left:160%;}
+
+    .photo-frame{position:relative;overflow:hidden;background:#d4d8d0;}
+    .photo-frame img{width:100%;height:100%;object-fit:cover;display:block;}
+
+    .tag-accent{background-color:#e6f0ea;color:#2D6A4F;border-color:#95b8a7;}
+    .dark .tag-accent{background-color:#1e2a23;color:#409F7A;border-color:#2a3a30;}
+    .tag-neutral{background-color:#e4e7e5;color:#4a5a52;border-color:#c8d0ca;}
+    .dark .tag-neutral{background-color:#2a3a30;color:#a0b8aa;border-color:#3a4a40;}
+
+    /* Prose article styles */
+    .prose-article h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 2.5rem 0 0.8rem;
+      line-height: 1.25;
+      color: #1a1a1a;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #2D6A4F;
+      border-bottom-color: rgba(45, 106, 79, 0.25);
+      display: inline-block;
+    }
+    .dark .prose-article h2 {
+      color: #f0f0f0;
+      border-bottom-color: rgba(64, 159, 122, 0.3);
+    }
+
+    .prose-article h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin: 1.8rem 0 0.6rem;
+      line-height: 1.3;
+      color: #2D6A4F;
+      padding-left: 0.75rem;
+      border-left: 3px solid #2D6A4F;
+    }
+    .dark .prose-article h3 {
+      color: #52B388;
+      border-left-color: #52B388;
+    }
+
+    .prose-article p {
+      margin: 0 0 1.2rem;
+      line-height: 1.82;
+      color: #3a3a3a;
+    }
+    .dark .prose-article p {
+      color: #d4d4d8;
+    }
+
+    .prose-article ul {
+      margin: 0 0 1.2rem 1.5rem;
+      list-style: disc;
+    }
+    .prose-article li {
+      margin-bottom: .4rem;
+      line-height: 1.7;
+      color: #3a3a3a;
+    }
+    .dark .prose-article li {
+      color: #d4d4d8;
+    }
+
+    .prose-article blockquote {
+      border-left: 3px solid #2D6A4F;
+      padding: .75rem 1.25rem;
+      margin: 0 0 1.8rem;
+      background: #e6f0ea;
+      border-radius: 0 8px 8px 0;
+    }
+    .dark .prose-article blockquote {
+      background: #1a261f;
+    }
+    .prose-article blockquote p {
+      color: #1e2a23;
+      font-style: italic;
+      margin: 0;
+    }
+    .dark .prose-article blockquote p {
+      color: #c8dcd0;
+    }
+    .prose-article img{border-radius:12px;margin:1.5rem 0;}
+
+    .blog-card{transition:transform .28s cubic-bezier(.4,0,.2,1),border-color .18s;}
+    .blog-card:hover{transform:translateY(-4px);border-color:#2D6A4F;}
+
+    [x-cloak]{display:none!important;}
+  </style>
+</head>
+
+<body class="bg-[#f5f9f6] dark:bg-[#121a15] text-zinc-800 dark:text-zinc-100 font-body antialiased">
+
+<!-- ═══ NAV ═══ -->
+<header class="fixed inset-x-0 top-0 z-50 transition-all duration-300"
+  :class="scrolled?'bg-white/90 dark:bg-[#121a15]/90 backdrop-blur-md shadow-sm shadow-black/5':''">
+  <nav class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between" aria-label="Main navigation">
+    <a href="/" class="font-display font-bold text-xl tracking-tight z-10">
+      <span class="text-zinc-900 dark:text-white">Damian </span><span class="text-accent">Boer</span>
+    </a>
+    <ul class="hidden md:flex items-center gap-8 text-sm font-medium">
+      <li><a href="/portfolio.html" class="nl text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-colors">Portfolio</a></li>
+      <li><a href="/blog.html" class="nl text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-colors on !text-zinc-900 dark:!text-white">Blog</a></li>
+      <li><a href="/cv.html" class="nl text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-colors">CV</a></li>
+      <li><a href="/#about" class="nl text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-colors">About</a></li>
+      <li><a href="/#contact" class="nl text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-colors">Contact</a></li>
+    </ul>
+    <div class="flex items-center gap-3">
+      <button @click="dark=!dark" class="w-9 h-9 flex items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors" :aria-label="dark?'Light mode':'Dark mode'">
+        <svg x-show="!dark" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        <svg x-show="dark" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
+      </button>
+      <a href="/#contact" class="hidden md:inline-flex items-center gap-2 shimmer bg-accent text-white text-sm font-semibold px-5 py-2 rounded-full hover:bg-accent-light transition-colors">
+        Contact me <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+      </a>
+      <button @click="mobileMenu=!mobileMenu" class="md:hidden w-9 h-9 flex items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-700" :aria-expanded="mobileMenu" aria-label="Toggle menu">
+        <svg x-show="!mobileMenu" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <svg x-show="mobileMenu" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </nav>
+  <div x-show="mobileMenu" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2" class="md:hidden bg-white dark:bg-[#121a15] border-t border-zinc-100 dark:border-zinc-800">
+    <ul class="flex flex-col px-6 py-5 gap-4 text-sm font-medium">
+      <li><a href="/portfolio.html" @click="mobileMenu=false" class="block text-zinc-700 dark:text-zinc-300 hover:text-accent transition-colors">Portfolio</a></li>
+      <li><a href="/blog.html" @click="mobileMenu=false" class="block text-accent font-medium">Blog</a></li>
+      <li><a href="/cv.html" @click="mobileMenu=false" class="block text-zinc-700 dark:text-zinc-300 hover:text-accent transition-colors">CV</a></li>
+      <li><a href="/#about" @click="mobileMenu=false" class="block text-zinc-700 dark:text-zinc-300 hover:text-accent transition-colors">About</a></li>
+      <li><a href="/#contact" @click="mobileMenu=false" class="block text-zinc-700 dark:text-zinc-300 hover:text-accent transition-colors">Contact</a></li>
+      <li class="pt-2 border-t border-zinc-100 dark:border-zinc-800">
+        <a href="/#contact" @click="mobileMenu=false" class="inline-flex shimmer bg-accent text-white font-semibold text-sm px-5 py-2.5 rounded-full">Contact me →</a>
+      </li>
+    </ul>
+  </div>
+</header>
+
+<main>
+
+  <!-- ═══ ARTICLE ═══ -->
+  <article class="pt-36 pb-24">
+    <div class="max-w-4xl mx-auto px-6">
+      <!-- Back link -->
+      <a href="/blog.html" class="inline-flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400 hover:text-accent transition-colors mb-6">
+        ← Back to all articles
+      </a>
+
+      <div class="bg-white dark:bg-[#1e2a23] rounded-2xl border border-zinc-100 dark:border-zinc-700 overflow-hidden">
+        <!-- Featured Image -->
+        <div class="photo-frame w-full h-64 md:h-80">
+          <img src="/blog/shaolin-banner.png" alt="An unexpected encounter at Shaolin Temple" loading="lazy"/>
+        </div>
+
+        <div class="p-6 md:p-8">
+          <!-- Category & Date -->
+          <div class="flex flex-wrap items-center gap-3 mb-4">
+            <span class="text-xs px-2.5 py-1 rounded-full border font-medium tag-accent">Travel &amp; Life</span>
+            <span class="text-xs text-zinc-400 dark:text-zinc-500 flex items-center gap-1">
+              <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span>2027, January</span>
+            </span>
+            <span class="text-xs text-zinc-400 dark:text-zinc-500 flex items-center gap-1">
+              <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>6 min read</span>
+            </span>
+          </div>
+
+          <!-- Title -->
+          <h1 class="font-display font-bold text-3xl md:text-4xl text-zinc-900 dark:text-white mb-6">An unexpected encounter at Shaolin Temple</h1>
+
+          <!-- Content -->
+          <div class="prose-article">
+
+            <p>Two years ago, around September 2024, I was waiting for feedback on several chapters of my PhD thesis.</p>
+            <p>At that moment, I had already made plans for what I would do once I submitted it. During my studies, I had made several Chinese friends, and I wanted to visit them in their hometowns, explore places away from the usual tourist routes: I wanted to go off-the-beaten path.</p>
+            <p>Hence, with little to do while waiting for feedback, I decided to put the time to good use by studying Mandarin Chinese. I wanted to be able to communicate with people along the way, rather than relying on translations. I signed up for an exam (HSK3-level), started watching videos online, and started a language exchange with a friend to develop a feel for the informal, everyday Mandarin that you rarely encounter in learning materials.</p>
+            <p>After several weeks of gradual improvement I felt confident enough that the journey would become a success. I definitely wasn't fluent, but I had learned enough to ask questions, make some witty jokes, hold conversations and, perhaps too frequently, make a fool of myself in a new language.</p>
+
+            <p>After receiving feedback on my thesis, I quickly set off at the end of March.</p>
+            <p>I travelled mainly by carpooling, hitch-hiking and trains; especially the slow ones. This approach gave time to watch the landscape change, strike up conversations, and simply enjoy being on the way somewhere. My Mandarin was definitely put to the test encountering many of China's regional accents… which added quite the new dimension to listening comprehension(!). But gradually, the unfamiliar sounds became more recognisable. Conversations that initially seemed difficult became a little easier.</p>
+            <p>Over the following months, the journey took me from the cold peaks of several of China's sacred mountains (五岳) to the luscious green landscapes of Yunnan and the vast(!) arid landscapes of Xinjiang. I visited everything from bustling cities to small villages, and places I had never even imagined visiting. After seeing friends across several provinces, there was still one place I particularly wanted to see: Shaolin Temple.</p>
+
+            <p>As a child, I had spent countless hours watching Kung Fu films on DVDs, particularly those from the Hong Kong cinema of the 1970s and 1980s. I was fascinated by the movements and the discipline, so naturally, I developed a childhood dream of experiencing Shaolin training.</p>
+            <p>So, when I eventually found myself at Shaolin temple, I was beyond excited. I had seen documentaries about its martial arts traditions and the origin of Kung Fu. It was quite something to finally walk around the grounds I had heard so much about.</p>
+
+            <p>To start the day, I watched a Kung Fu performance, during which monks demonstrated various traditional styles and weapons. At one point, the hosts invited members of the audience to come forward and try imitating some of the forms. Having understood the invitation in Mandarin(!), I enthusiastically waved my arms and was lucky enough to get selected. And so, somewhat unexpectedly, I found myself standing on stage next to a Shaolin monk, in front of hundreds of spectators, attempting to imitate the Snake style.</p>
+
+
+              <p>It was a slightly surreal situation. Of course, I was nervous, and at the same time I was enjoying the absurdity of it all.</p>
+
+
+            <p>The performance began, and I did my best to follow the monk's movements. Luckily, some of the moves happened to resemble breakdancing moves I had learned years earlier as a 'young grasshopper' :)</p>
+            <p>The audience began cheering loudly, which made concentrating considerably more difficult, but also made the whole experience more enjoyable and empowering too. For a few minutes, several seemingly unrelated parts of my life had somehow found their way onto the same stage: my childhood watching Kung Fu films, breakdancing, learning Mandarin, and a rather spontaneous decision to volunteer. Walking out, with peaking (or should I say Peking?) levels of dopamine, I barely processed what had just happened.</p>
+
+            <p>The following morning, I woke up to a phone that kept on rattling (maybe it was inspired by the (rattle) Snake style from yesterday?). Notifications from Rednote (小红书), a Chinese social media platform, as well as Instagram flew across the screen. I initially thought something must have gone wrong with my phone.</p>
+            <p>Among the notifications was a message from a friend:</p>
+
+            <blockquote>
+              <p>"Hey Damian, you're in China, right? Isn't this you?"</p>
+            </blockquote>
+
+            <p>Attached was a video of the performance.</p>
+
+<!-- Video embed -->
+<div class="my-8 flex justify-center">
+  <blockquote class="instagram-media"
+    data-instgrm-permalink="https://www.instagram.com/reel/DZRdw3hNQff/"
+    data-instgrm-version="14"
+    style="max-width:540px; width:100%; margin:0; padding:0;">
+  </blockquote>
+</div>
+<script async src="//www.instagram.com/embed.js"></script>
+ <p>^ Here is an edited version from different angles, on my instagram instead of Chinese socials</p>
+            
+            <p>Someone in the audience apparently had filmed the whole thing and uploaded it to Chinese social media. The clip had already attracted an enormous amount of attention within a few hours. Over the following weeks, it spread and eventually accumulated around 50 million views. Friends from different parts of China began recognising me in their social media feeds.</p>
+
+            <p>It was a special experience. Only a short while earlier, I had been spending most of my days alone behind a computer, working on a Plant Science PhD thesis that would probably be read by a relatively small number of people. Now, a few minutes of an improvised Kung Fu performance had unexpectedly reached millions.</p>
+
+
+              <p>The contrast could barely be bigger!</p>
+
+            <blockquote>
+            <p>"Perhaps my earlier experience with Bunya-viral N-proteins during my undergraduate research had prepared me for another kind of virality after all!" is what I thought.</p>
+            </blockquote>
+            <p>Now, looking back I truly cherish the experience; the unexpected support throughout this whole situation: the lovely audience, messages from friends, the monk helping me perform, and the many people online who enjoyed watching a stranger have a go at something he had admired since childhood. Moreover, I find it interesting how many small things had to come together for that moment to happen.</p>
+
+            <p>Without spending so many afternoons watching Kung Fu films as a child, learning breakdancing, learning Mandarin whilst waiting for feedback after having made Chinese friends… none of this would happen. At the time, they were all just interests, friendships and experiences that I enjoyed pursuing.</p>
+
+            <blockquote>
+              <p>I suppose, life can be like sowing seeds of which some may take years to grow, and sometimes they produce something we could never even imagine.</p>
+            </blockquote>
+
+            <p>And yes, writing this now, I am aware this seems like a plant-science rip-off of Forrest Gump's "Life is like a box of chocolates..."!</p>
+            <p>Hope to keep on sowing seeds; literally and figuratively. Being open to new experiences and continuing to learn. And I wish the same to you; happy 2027 to all of you!</p>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ SHARE BUTTONS ═══ -->
+      <div class="mt-8 pt-6 border-t border-zinc-200 dark:border-zinc-700">
+        <p class="text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-3">Share this article</p>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="navigator.clipboard.writeText('https://thatdamian.com/blog/shaolin.html').then(() => { this.innerHTML = '✓ Copied!'; setTimeout(() => { this.innerHTML = 'Copy Link'; }, 2000); })"
+                  class="inline-flex items-center gap-2 bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600 text-zinc-700 dark:text-zinc-200 text-sm font-medium px-4 py-2 rounded-full transition-colors">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+            </svg>
+            Copy Link
+          </button>
+        </div>
+      </div>
+
+      <!-- ═══ AUTHOR SECTION ═══ -->
+      <div class="mt-8 p-6 bg-[#e6f0ea] dark:bg-[#1a261f] rounded-2xl border border-[#95b8a7] dark:border-[#2a3a30] flex items-center gap-5">
+        <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-accent/30 flex-shrink-0">
+          <img src="/images/profil.webp" alt="Damian Boer" class="w-full h-full object-cover" loading="lazy"/>
+        </div>
+        <div>
+          <p class="text-base font-semibold text-zinc-900 dark:text-white">Written by Damian Boer</p>
+          <p class="text-sm text-zinc-600 dark:text-zinc-300">Plant Scientist &bull; Science Communicator &bull; Creative Coder</p>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Passionate about biodiversity, plant science, and creative storytelling</p>
+        </div>
+      </div>
+
+      <!-- Related Articles -->
+      <div class="mt-12">
+        <h3 class="font-display font-bold text-2xl text-zinc-900 dark:text-white mb-6">More articles</h3>
+        <div class="grid md:grid-cols-3 gap-4">
+          <a href="/blog/geneticediting.html" class="blog-card group bg-white dark:bg-[#1e2a23] rounded-xl overflow-hidden border border-zinc-100 dark:border-zinc-700 hover:border-accent transition-colors block">
+            <div class="photo-frame w-full h-32">
+              <img src="/blog/banner.png" alt="Beyond the pro or against" loading="lazy"/>
+            </div>
+            <div class="p-4">
+              <h4 class="font-display font-bold text-sm text-zinc-900 dark:text-white group-hover:text-accent transition-colors">Beyond the 'pro or against'</h4>
+              <p class="text-xs text-zinc-400 mt-1">August 2026</p>
+            </div>
+          </a>
+          <a href="/blog/intro.html" class="blog-card group bg-white dark:bg-[#1e2a23] rounded-xl overflow-hidden border border-zinc-100 dark:border-zinc-700 hover:border-accent transition-colors block">
+            <div class="photo-frame w-full h-32">
+              <img src="/images/forest.jpg" alt="Introduction" loading="lazy"/>
+            </div>
+            <div class="p-4">
+              <h4 class="font-display font-bold text-sm text-zinc-900 dark:text-white group-hover:text-accent transition-colors">Introduction!</h4>
+              <p class="text-xs text-zinc-400 mt-1">July 20, 2026</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- ═══ CTA ═══ -->
+  <section class="pb-24">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="bg-[#1b3b2f] dark:bg-[#1e2a23] rounded-3xl p-10 md:p-14 text-center relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-accent/30 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-40 h-40 bg-[#7A9E7E]/20 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="relative z-10">
+          <p class="text-xs font-semibold text-accent-light tracking-widest uppercase mb-4">Let's connect</p>
+          <h2 class="font-display font-bold text-3xl md:text-4xl text-white mb-4">Enjoyed this article?</h2>
+          <p class="text-[#b0c8ba] max-w-md mx-auto mb-8">I'm always open to conversations about plant science, biodiversity, and creative communication.</p>
+          <a href="/#contact" class="inline-flex items-center gap-2 shimmer bg-accent text-white font-semibold px-8 py-3.5 rounded-full hover:bg-accent-light transition-colors">Get in touch →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="border-t border-zinc-200 dark:border-zinc-800 bg-[#f5f9f6] dark:bg-[#121a15]">
+  <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <p class="text-sm text-zinc-500 dark:text-zinc-400 font-medium">© <span id="year"></span> Damian Boer. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>
